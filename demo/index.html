@@ -75,6 +75,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
 .note{font-size:13px;color:var(--mute)}
+/* uniform size: every version sits in the same grid cell, so the box is as tall as the longest one */
+.stk{display:grid}.stk>*{grid-area:1/1}.stk>.gh{visibility:hidden}
 /* storybook */
 .book{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(11,61,92,.6)}
 .pic{background:linear-gradient(180deg,var(--sea),var(--sea2));padding:22px;display:grid;place-items:center;min-height:300px}
@@ -115,6 +117,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 /* quiz */
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;font-weight:600}
 .bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 20px}.bar i{display:block;height:100%;background:var(--hook);transition:width .4s}
+#quiz h2{text-wrap:pretty;overflow-wrap:anywhere}
 .choices{display:grid;gap:10px}
 .ch{text-align:left;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px;cursor:pointer}
 .ch:hover:not(:disabled){border-color:var(--hook)}
@@ -216,6 +219,7 @@ textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;b
 <script>
 {
 const $=s=>document.querySelector(s);
+const stack=(arr,cur)=>`<div class="stk">${arr.map((h,i)=>i===cur?`<div>${h}</div>`:`<div class="gh" aria-hidden="true" inert>${h}</div>`).join('')}</div>`;
 const fl=s=>s.replace(/\{\{(.+?)\}\}/g,'<span class="fl">$1</span>');
 const done={story:false,room:false,quiz:false,survey:false};
 function msg(m){
@@ -250,7 +254,7 @@ let pg=0;
 function story(){
   const p=pages[pg];
   $('#book').innerHTML=`<div class="meta" style="margin-bottom:12px"><span>Chapter 1 · The case</span><span>Page ${pg+1} of ${pages.length}</span></div>
-  <article class="book"><div class="pic">${p.pic}</div><div class="cap"><div class="who">${p.who}</div>${pg===0?'<h1 style="margin-top:6px">Case 0412: The vanishing savings</h1>':''}<p>${p.t}</p></div></article>
+  <article class="book"><div class="pic">${stack(pages.map(x=>x.pic),pg)}</div><div class="cap">${stack(pages.map((x,i)=>`<div class="who">${x.who}</div>${i===0?'<h1 style="margin-top:6px">Case 0412: The vanishing savings</h1>':''}<p>${x.t}</p>`),pg)}</div></article>
   <div class="pager"><button class="btn ghost" id="pPrev" ${pg===0?'disabled':''}>Back</button><div class="dots">${pages.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</div>${p.end?'<a class="btn" href="#room" id="pGo">Enter the evidence room</a>':'<button class="btn" id="pNext">Next page</button>'}</div>`;
   $('#pPrev').onclick=()=>{pg--;story()};
   const n=$('#pNext');if(n)n.onclick=()=>{pg++;story()};
@@ -287,10 +291,10 @@ $('#room').innerHTML=`<svg viewBox="0 0 800 500" role="group" aria-label="Eviden
 function panel(){
   const n=found.size,all=n===keys.length;
   let h=`<div class="meta"><span>Evidence found</span><span>${n} of ${keys.length}</span></div><div class="meter"><i style="width:${n/keys.length*100}%"></i></div>`;
-  if(cur){const e=ev[cur];h+=`<div class="tag" style="margin-top:14px">${e[1]}</div><h3>${e[0]}</h3><p style="margin:0">${e[2]}</p><dl><dt>What it looks like</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl>`}
-  else h+=`<h3 style="margin-top:14px">Start anywhere</h3><p style="margin:0;color:var(--mute)">Hover over, tap, or tab to a glowing object. Each one is a phishing method the attacker used.</p>`;
+  const info=[`<h3 style="margin-top:14px">Start anywhere</h3><p style="margin:0;color:var(--mute)">Hover over, tap, or tab to a glowing object. Each one is a phishing method the attacker used.</p>`].concat(keys.map(k=>{const e=ev[k];return `<div class="tag" style="margin-top:14px">${e[1]}</div><h3>${e[0]}</h3><p style="margin:0">${e[2]}</p><dl><dt>What it looks like</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl>`}));
+  h+=stack(info,cur?keys.indexOf(cur)+1:0);
   h+=`<div class="found-list">${keys.map(k=>`<span class="${found.has(k)?'y':''}">${found.has(k)?'✓ ':''}${ev[k][0]}</span>`).join('')}</div>`;
-  h+=all?`<div class="out g" style="margin-bottom:0"><h3>Investigation complete</h3><p>You found every trick. Now prove what you learned.</p></div><div class="row"><a class="btn" href="#quiz">Close the case: quiz</a></div>`:`<p class="note" style="margin-top:14px">Find all eight to unlock the quiz.</p>`;
+  h+=stack([`<p class="note" style="margin-top:14px">Find all eight to unlock the quiz.</p>`,`<div class="out g" style="margin-bottom:0"><h3>Investigation complete</h3><p>You found every trick. Now prove what you learned.</p></div><div class="row"><a class="btn" href="#quiz">Close the case: quiz</a></div>`],all?1:0);
   $('#panel').innerHTML=h;
 }
 function inspect(k){cur=k;found.add(k);document.querySelectorAll('.item').forEach(i=>{i.classList.toggle('cur',i.dataset.k===k);i.classList.toggle('found',found.has(i.dataset.k))});if(found.size===keys.length)done.room=true;steps();panel()}
@@ -316,11 +320,16 @@ function quiz(){
     el.innerHTML=`<div class="meta"><span>Chapter 3 · Close the case</span></div><h2>Case closed</h2><div class="score">${qp}/${qs.length}</div><p style="font-size:17px">${qp===qs.length?'Perfect. Officer Dana would hire you.':qp>=6?'Sharp work, detective. Revisit the evidence room for the ones you missed.':'A good start. Go back to the evidence room, then try again.'}</p><div class="row"><a class="btn" href="#survey">One last step: survey</a><button class="btn ghost" id="qAgain">Retake the quiz</button></div>`;
     $('#qAgain').onclick=()=>{qi=0;qp=0;qa=null;quiz()};return;
   }
-  const [q,opts,ans,why]=qs[qi];
+  const ans=qs[qi][2];
+  // the heading, each answer and the feedback each sit in a cell sized to the longest version across all questions,
+  // so nothing moves between questions or when an answer is picked (the other questions are drawn hidden)
+  const N=qs.map((_,n)=>n),A=n=>n===qi?qa:null;
+  const btn=(n,i)=>{const a=A(n),an=qs[n][2];return `<button class="ch ${a!==null&&i===an?'right':''} ${a===i&&i!==an?'wrong':''}" ${n===qi?`data-i="${i}"`:''} ${a!==null?'disabled':''}>${qs[n][1][i]}</button>`};
+  const fb=(n,a)=>{const an=qs[n][2];return `<div class="out ${a===an?'g':'b'}"><h3>${a===an?'Correct':'Not quite'}</h3><p>${qs[n][3]}</p></div><button class="btn" ${n===qi?'id="qNext"':''}>${n+1<qs.length?'Next question':'See my result'}</button>`};
   el.innerHTML=`<div class="meta"><span>Chapter 3 · Question ${qi+1} of ${qs.length}</span><span>Score: ${qp}</span></div><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div>
-  <h2>${q}</h2><div class="choices">${opts.map((o,i)=>`<button class="ch ${qa!==null&&i===ans?'right':''} ${qa===i&&i!==ans?'wrong':''}" data-i="${i}" ${qa!==null?'disabled':''}>${o}</button>`).join('')}</div>
-  ${qa!==null?`<div class="out ${qa===ans?'g':'b'}"><h3>${qa===ans?'Correct':'Not quite'}</h3><p>${why}</p></div><button class="btn" id="qNext">${qi+1<qs.length?'Next question':'See my result'}</button>`:''}`;
-  el.querySelectorAll('.ch:not(:disabled)').forEach(b=>b.onclick=()=>{qa=+b.dataset.i;if(qa===ans)qp++;quiz()});
+  ${stack(N.map(n=>`<h2>${qs[n][0]}</h2>`),qi)}<div class="choices">${[0,1,2].map(i=>stack(N.map(n=>btn(n,i)),qi)).join('')}</div>
+  ${stack(N.map(n=>n===qi?(qa!==null?fb(n,qa):''):fb(n,(qs[n][2]+1)%3)),qi)}`;
+  el.querySelectorAll('.stk>:not(.gh) .ch:not(:disabled)').forEach(b=>b.onclick=()=>{qa=+b.dataset.i;if(qa===ans)qp++;quiz()});
   const n=$('#qNext');if(n)n.onclick=()=>{qi++;qa=null;quiz();scrollTo(0,0)};
 }
 
