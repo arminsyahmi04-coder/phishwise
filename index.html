@@ -162,7 +162,7 @@ function story(){
   const p=pages[pg];
   $('#book').innerHTML=`<div class="meta" style="margin-bottom:12px"><span>Chapter 1 · The case</span><span>Page ${pg+1} of ${pages.length}</span></div>
   <article class="book"><div class="pic">${p.pic}</div><div class="cap"><div class="who">${p.who}</div>${pg===0?'<h1 style="margin-top:6px">Case 0412: The vanishing savings</h1>':''}<p>${p.t}</p></div></article>
-  <div class="pager"><button class="btn ghost" id="pPrev" ${pg===0?'disabled':''}>← Back</button><div class="dots">${pages.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</div>${p.end?'<a class="btn" href="#room" id="pGo">Enter the evidence room →</a>':'<button class="btn" id="pNext">Next page →</button>'}</div>`;
+  <div class="pager"><button class="btn ghost" id="pPrev" ${pg===0?'disabled':''}>Back</button><div class="dots">${pages.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</div>${p.end?'<a class="btn" href="#room" id="pGo">Enter the evidence room</a>':'<button class="btn" id="pNext">Next page</button>'}</div>`;
   $('#pPrev').onclick=()=>{pg--;story()};
   const n=$('#pNext');if(n)n.onclick=()=>{pg++;story()};
   const g=$('#pGo');if(g)g.onclick=()=>{done.story=true;steps()};
