@@ -32,6 +32,37 @@ h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-si
 .steps a.done::before{content:"✓";background:var(--good);color:#fff}
 .steps a.on{background:#fff;color:var(--sea)}.steps a.on::before{background:var(--hook);color:#fff}
 .steps a:not(.on):hover{background:rgba(255,255,255,.12)}
+.encl{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.encl.on{background:#fff;color:var(--sea);box-shadow:none}
+/* encyclopedia */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 22px}
+.tools input{flex:1 1 260px;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.chip{font:600 14px Inter,sans-serif;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ent .cat{font-size:13px;font-weight:600;color:var(--hook)}
+.ent p{margin:.4em 0}.ent dt{font-weight:600;font-size:14px;margin-top:10px}.ent dd{margin:2px 0 0;color:var(--mute)}
+/* chat */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:16px;z-index:20;box-shadow:0 12px 28px -10px rgba(0,0,0,.5);border-radius:999px;padding:14px 20px}
+.chatbox{position:fixed;right:16px;bottom:16px;z-index:21;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.chatbox[hidden]{display:none}
+.chead{background:var(--sea);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.chead b{display:block;font-family:Outfit,sans-serif;font-size:17px}.chead small{font-size:13px;color:#cfe2ee}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a96a3;margin-right:5px}.dot.on{background:#4cd39a}.dot.off{background:#ff8a70}
+.x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.clog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:10px 13px;border-radius:14px;overflow-wrap:anywhere;font-size:15px}
+.bub p{margin:0 0 .5em}.bub p:last-child{margin:0}.bub ul{margin:.3em 0;padding-left:18px}
+.bub.a{background:var(--soft);border-bottom-left-radius:4px;align-self:flex-start}
+.bub.u{background:var(--sea2);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;white-space:pre-wrap}
+.bub.e{background:light-dark(#fdeeea,#2e1611);color:var(--bad);align-self:flex-start}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{font:14px Inter,sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;min-height:36px;cursor:pointer}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cform textarea{min-height:44px;max-height:140px;height:44px;resize:none;padding:10px 12px;font-size:16px}
+.cform .btn{flex:none;padding:10px 16px}
+.cnote{font-size:12px;color:var(--mute);padding:0 12px 10px}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible{outline:3px solid var(--hook);outline-offset:2px}
 .btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--hook);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
@@ -105,6 +136,7 @@ textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;b
 <header class="top">
   <div class="brand"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M15 2v13a6 6 0 1 1-12 0" fill="none" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/><path d="M3 15l-1-5 5 3" fill="#ff5a36"/></svg>Bait Check · Case 0412</div>
   <nav class="steps"><a href="#story" data-v="story">Story</a><a href="#room" data-v="room">Investigate</a><a href="#quiz" data-v="quiz">Quiz</a><a href="#survey" data-v="survey">Survey</a></nav>
+  <a class="encl" href="#encyclopedia" data-v="encyclopedia">Encyclopedia</a>
 </header>
 
 <main>
@@ -121,7 +153,20 @@ textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;b
 
 <section class="view band" id="v-quiz" hidden><div class="col" id="quiz"></div></section>
 <section class="view band" id="v-survey" hidden><div class="col" id="survey"></div></section>
+<section class="view band" id="v-encyclopedia" hidden><div class="wrap">
+  <h2>Phishing encyclopedia</h2>
+  <p style="color:var(--mute);max-width:65ch;margin:0">Every trick from the case and more, each with a real-looking example and how to spot it.</p>
+  <div class="tools"><input id="eq" type="search" placeholder="Search, e.g. QR, urgent, link…" aria-label="Search the encyclopedia"><div id="cats" class="row" style="margin:0"></div></div>
+  <div class="grid" id="ents"></div>
+</div></section>
 </main>
+<button class="btn fab" id="fab" aria-controls="chat">Ask Officer Dana</button>
+<section class="chatbox" id="chat" hidden aria-label="Chat with Officer Dana">
+  <div class="chead"><div class="av" style="background:var(--hook)">D</div><div><b>Officer Dana</b><small><span class="dot" id="cdot"></span><span id="cstat">Checking…</span></small></div><button class="x" id="cx" aria-label="Close chat">×</button></div>
+  <div class="clog" id="clog" aria-live="polite"></div>
+  <form class="cform" id="cf"><textarea id="ci" placeholder="Paste a suspicious message or ask a question" aria-label="Your message"></textarea><button class="btn" id="cs">Send</button></form>
+  <div class="cnote">AI answers can be wrong. Never paste passwords, OTPs or IC numbers.</div>
+</section>
 <footer class="band" style="padding-block:22px;background:var(--sea);color:#cfe2ee;font-size:14px"><div class="wrap">Demo prototype for an FYP project. Every person, organisation, link and number in the case is made up. If you have been scammed in Malaysia, call the National Scam Response Centre at 997.</div></footer>
 
 <script>
@@ -262,11 +307,80 @@ function survey(){
   };
 }
 
+/* ---------- ENCYCLOPEDIA ---------- */
+const E=[
+['Phishing','Types','A message pretending to be a trusted person or organisation, sent to steal passwords, money or personal data.','An email “from IT” asking you to verify your password.','Unexpected request + urgency + a link or attachment.'],
+['Spear phishing','Types','Phishing aimed at one person or a small group, using details about them to seem real.','An email naming your course and lecturer, asking you to re-submit an assignment through a fake link.','Personal details are not proof. Check the sender address and what it asks you to do.'],
+['Smishing','Types','Phishing by SMS.','“Parcel on hold, pay RM1.50 at this link.”','Companies rarely ask for payment by SMS link. Use the official app.'],
+['Vishing','Types','Phishing by phone call, often pretending to be a bank, the police or a court.','“This is the police. Your IC is linked to money laundering. Transfer your savings to a safe account.”','Hang up and call the organisation back on its official number.'],
+['Quishing','Types','Phishing through QR codes, which hide the web address until scanned.','A fake “parking fine” note with a QR code on a car windscreen.','Read the address your phone shows before opening it. Pay through official apps.'],
+['Clone phishing','Types','A copy of a real email you received before, with the link or attachment swapped for a harmful one.','A “resent” lecture notes email with a new attachment.','Unexpected “resend” or “updated version” messages deserve a check with the sender.'],
+['Whaling','Types','Spear phishing aimed at important people such as deans, directors or finance staff.','A fake “urgent invoice” sent to a faculty finance officer.','Any payment change request must be confirmed by phone.'],
+['Social engineering','Tricks','Manipulating people rather than computers: using trust, fear, curiosity or kindness to make you act.','A caller pretending to be a classmate who “forgot” the group login.','Notice how a message makes you feel. Strong emotion is the attacker’s tool.'],
+['Urgency','Tricks','Pressure to act now so you do not stop to think.','“Your account will be suspended in 24 hours.”','Real organisations give reasonable time and other ways to check.'],
+['Authority','Tricks','Pretending to be someone you obey: a dean, a bank, the police.','“The Dean needs gift cards urgently.”','Check the sender address, then confirm through a contact you already know.'],
+['Spoofing','Tricks','Faking the sender name, number or address so a message looks official.','The name “Cendekia IT Helpdesk” on an address at a different domain.','Look at the full address after the @, not just the name shown.'],
+['Look-alike domains','Tricks','Web addresses made to resemble real ones with extra words, swapped letters or a different ending.','cendekia.edu.my.mailbox-quota.net','Read the address from the right: the real owner is the part just before the first single slash.'],
+['Malicious attachments','Tricks','Files that run harmful code when opened, often Office files with macros or disguised files.','Scholarship_Form.docm or invoice.pdf.exe','Never click “Enable content” on an unexpected file.'],
+['The padlock myth','Myths','The padlock (HTTPS) only means the connection is encrypted. Scam sites have padlocks too.','A fake bank login page with a padlock icon.','Judge the address, not the padlock.'],
+['AI-written phishing','Myths','AI tools write scam messages with perfect grammar and copy company writing styles.','A flawless job offer that asks for a registration fee.','Spelling mistakes are no longer a reliable sign. Focus on what the message asks you to do.'],
+['If you already clicked','Help','Act fast: it limits the damage.','You typed your password into a fake page.','Change that password and any reused ones, turn on two-factor login, call your bank if card details were shared, and report to your university IT team. In Malaysia, call the National Scam Response Centre at 997.']
+];
+const cats=['All',...new Set(E.map(e=>e[1]))];let cat='All';
+$('#cats').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+function ency(){
+  const t=$('#eq').value.trim().toLowerCase();
+  const r=E.filter(e=>(cat==='All'||e[1]===cat)&&(!t||e.join(' ').toLowerCase().includes(t)));
+  $('#ents').innerHTML=r.length?r.map(e=>`<article class="ent"><span class="cat">${e[1]}</span><h3>${e[0]}</h3><p>${e[2]}</p><dl><dt>Example</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl></article>`).join(''):'<p class="note" style="font-size:16px">No entries match. Try another word, or ask Officer Dana.</p>';
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+}
+$('#eq').addEventListener('input',ency);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;ency()}});
+ency();
+
+/* ---------- CHAT (local AI on the project laptop) ---------- */
+const API='https://desktop-dlac41o.taila38d1a.ts.net';
+const hist=[];let busy=false,online=null;
+const escH=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function md(s){
+  const lines=escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+    if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${m[1]}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${l}</p>`}}
+  return h+(ul?'</ul>':'');
+}
+function bub(cls,html){const d=document.createElement('div');d.className='bub '+cls;d.innerHTML=html;$('#clog').append(d);$('#clog').scrollTop=1e9;return d}
+function status(s){online=s;$('#cdot').className='dot '+(s?'on':'off');$('#cstat').textContent=s?'Online · running on a local GPU':'Offline right now';}
+async function ping(){try{const r=await fetch(API+'/health',{cache:'no-store'});status(r.ok)}catch{status(false)}}
+function greet(){
+  bub('a',md('Hi, I’m Officer Dana. Paste any message you’re unsure about, or ask me anything about phishing.'));
+  const s=document.createElement('div');s.className='sugg';
+  s.innerHTML=['Is “your parcel is on hold, pay RM1.50” a scam?','What is quishing?','I clicked a phishing link. What now?'].map(q=>`<button type="button">${q}</button>`).join('');
+  s.onclick=e=>{const b=e.target.closest('button');if(b){s.remove();ask(b.textContent)}};$('#clog').append(s);
+}
+async function ask(text){
+  if(busy||!text.trim())return;busy=true;$('#cs').disabled=true;
+  hist.push({role:'user',content:text});bub('u',escH(text));
+  const a=bub('a','<p class="note">Officer Dana is thinking…</p>');let out='';
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-12)})});
+    if(!r.ok){let m='Officer Dana is offline right now. The rest of the site still works.';try{m=(await r.json()).error||m}catch{}throw new Error(m)}
+    status(true);const rd=r.body.getReader(),dec=new TextDecoder();
+    for(;;){const {done:d,value}=await rd.read();if(d)break;out+=dec.decode(value,{stream:true});a.innerHTML=md(out);$('#clog').scrollTop=1e9}
+    if(!out.trim())throw new Error('No answer came back. Please try again.');
+    hist.push({role:'assistant',content:out});
+  }catch(e){a.remove();hist.pop();bub('e',escH(e.message.startsWith('Failed')||e.message.includes('NetworkError')?'Officer Dana is offline right now (the AI laptop is switched off). The rest of the site still works.':e.message));ping()}
+  busy=false;$('#cs').disabled=false;
+}
+$('#fab').onclick=()=>{$('#chat').hidden=false;$('#fab').hidden=true;if(!$('#clog').children.length)greet();ping();$('#ci').focus()};
+$('#cx').onclick=()=>{$('#chat').hidden=true;$('#fab').hidden=false;$('#fab').focus()};
+$('#cf').onsubmit=e=>{e.preventDefault();const t=$('#ci').value;$('#ci').value='';ask(t)};
+$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cf').requestSubmit()}});
+
 /* ---------- ROUTER ---------- */
 let view='story';
-function steps(){document.querySelectorAll('.steps a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.classList.toggle('done',done[a.dataset.v]&&a.dataset.v!==view)})}
+function steps(){document.querySelectorAll('.steps a,.encl').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.classList.toggle('done',done[a.dataset.v]&&a.dataset.v!==view)})}
 function route(){
-  const h=location.hash.slice(1);view=['story','room','quiz','survey'].includes(h)?h:'story';
+  const h=location.hash.slice(1);view=['story','room','quiz','survey','encyclopedia'].includes(h)?h:'story';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+view);
   if(view!=='story')done.story=true;
   steps();scrollTo(0,0);
