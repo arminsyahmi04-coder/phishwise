@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 0412: Bait Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a detective storybook for university students; curious, never scary.
+   IDEA: an anti-phishing officer's case file — read the story, search the evidence room, close the case.
+   PICTURE: an illustrated evidence room whose objects reveal each phishing trick; message mock-ups as evidence.
+   COLOUR and TYPE: deep sea blue fields, white pages, hook-orange accent; Outfit headings, Inter body.
+   LAYOUT: sticky case bar with four chapters; each chapter one calm column, the room wide with a side panel. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08141d);--ink:light-dark(#10202c,#e6eef3);--mute:light-dark(#4f6272,#9fb2c0);
+--sea:light-dark(#0b3d5c,#0b2c42);--sea2:light-dark(#145a84,#12405e);--hook:#ff5a36;
+--card:light-dark(#ffffff,#0f2130);--soft:light-dark(#eef4f8,#102636);--line:light-dark(#d6e1e8,#1f3a4e);
+--good:light-dark(#0b7a4b,#4cd39a);--bad:light-dark(#c4321a,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.col{max-width:800px;margin:auto}.wrap{max-width:1240px;margin:auto}
+.top{position:sticky;top:0;z-index:5;background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(5vw,16px)}
+.brand{font:700 19px Outfit,sans-serif;margin-right:auto;display:flex;gap:8px;align-items:center;color:#fff;text-decoration:none;min-height:44px}
+.steps{display:flex;flex-wrap:wrap;gap:4px;counter-reset:s}
+.steps a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.steps a::before{counter-increment:s;content:counter(s);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.18)}
+.steps a.done::before{content:"✓";background:var(--good);color:#fff}
+.steps a.on{background:#fff;color:var(--sea)}.steps a.on::before{background:var(--hook);color:#fff}
+.steps a:not(.on):hover{background:rgba(255,255,255,.12)}
+.encl{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.encl.on{background:#fff;color:var(--sea);box-shadow:none}
+/* encyclopedia */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 22px}
+.tools input{flex:1 1 260px;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.chip{font:600 14px Inter,sans-serif;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ent .cat{font-size:13px;font-weight:600;color:var(--hook)}
+.ent p{margin:.4em 0}.ent dt{font-weight:600;font-size:14px;margin-top:10px}.ent dd{margin:2px 0 0;color:var(--mute)}
+/* chat */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:16px;z-index:20;box-shadow:0 12px 28px -10px rgba(0,0,0,.5);border-radius:999px;padding:14px 20px}
+.chatbox{position:fixed;right:16px;bottom:16px;z-index:21;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.chatbox[hidden]{display:none}
+.chead{background:var(--sea);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.chead b{display:block;font-family:Outfit,sans-serif;font-size:17px}.chead small{font-size:13px;color:#cfe2ee}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a96a3;margin-right:5px}.dot.on{background:#4cd39a}.dot.off{background:#ff8a70}
+.x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.clog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:10px 13px;border-radius:14px;overflow-wrap:anywhere;font-size:15px}
+.bub p{margin:0 0 .5em}.bub p:last-child{margin:0}.bub ul{margin:.3em 0;padding-left:18px}
+.bub.a{background:var(--soft);border-bottom-left-radius:4px;align-self:flex-start}
+.bub.u{background:var(--sea2);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;white-space:pre-wrap}
+.bub.e{background:light-dark(#fdeeea,#2e1611);color:var(--bad);align-self:flex-start}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{font:14px Inter,sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;min-height:36px;cursor:pointer}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cform textarea{min-height:44px;max-height:140px;height:44px;resize:none;padding:10px 12px;font-size:16px}
+.cform .btn{flex:none;padding:10px 16px}
+.cnote{font-size:12px;color:var(--mute);padding:0 12px 10px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,.item:focus-visible{outline:3px solid var(--hook);outline-offset:2px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--hook);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+/* storybook */
+.book{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(11,61,92,.6)}
+.pic{background:linear-gradient(180deg,var(--sea),var(--sea2));padding:22px;display:grid;place-items:center;min-height:300px}
+.pic svg{width:100%;max-width:520px;height:auto}
+.pic .msg{width:100%;max-width:520px;margin:0}
+.cap{padding:22px 26px 26px}
+.cap .who{font-size:14px;font-weight:600;color:var(--hook)}
+.cap p{font-size:17px;margin:.4em 0 0}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--hook)}
+/* message mock-ups */
+.msg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left}
+.mh{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sea2);color:#fff;display:grid;place-items:center;font-weight:700}
+.mh small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.chan{font-size:13px;font-weight:600;color:var(--mute);margin-left:auto;flex:none}
+.subj{font-weight:600;padding:12px 16px 0}
+.mb{padding:8px 16px 14px;overflow-wrap:anywhere}.mb p{margin:.45em 0}
+.sms .mb{background:var(--soft);margin:12px 16px;border-radius:4px 16px 16px 16px;padding:12px 14px}
+.lk{color:light-dark(#1565c0,#7fb8ff);text-decoration:underline}
+.fl{background:rgba(255,90,54,.18);box-shadow:inset 0 -2px var(--hook);border-radius:3px}
+/* evidence room */
+.roomwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.room{border-radius:20px;overflow:hidden;background:#0a2436;line-height:0}
+.room svg{width:100%;height:auto;display:block}
+.item{cursor:pointer;outline:none}
+.item .ring{fill:none;stroke:#ffd2c6;stroke-width:3;opacity:.9;animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.item.found .ring{stroke:#4cd39a;animation:none;opacity:1}
+.item:hover .obj,.item:focus .obj,.item.cur .obj{filter:drop-shadow(0 0 10px #ff5a36)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:.35}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;position:sticky;top:84px}
+.panel .tag{font-size:13px;font-weight:600;color:var(--hook)}
+.panel dt{font-weight:600;font-size:14px;margin-top:12px}.panel dd{margin:2px 0 0;color:var(--mute)}
+.meter{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--hook);transition:width .4s}
+.found-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.found-list span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.found-list span.y{background:light-dark(#e7f6ee,#0e2b20);color:var(--good);font-weight:600}
+/* quiz */
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;font-weight:600}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 20px}.bar i{display:block;height:100%;background:var(--hook);transition:width .4s}
+.choices{display:grid;gap:10px}
+.ch{text-align:left;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px;cursor:pointer}
+.ch:hover:not(:disabled){border-color:var(--hook)}
+.ch:disabled{cursor:default;opacity:.55}.ch.right{opacity:1;border-color:var(--good)}.ch.wrong{opacity:1;border-color:var(--bad)}
+.out{border-radius:14px;padding:14px 18px;margin:16px 0;border-left:6px solid}
+.out.g{background:light-dark(#e7f6ee,#0e2b20);border-color:var(--good)}.out.b{background:light-dark(#fdeeea,#2e1611);border-color:var(--bad)}
+.out h3{margin-bottom:4px}.out p{margin:0}
+.score{font:700 clamp(56px,10vw,88px)/1 Outfit,sans-serif;color:var(--hook)}
+/* survey */
+fieldset{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+legend{font-weight:600;padding:0 6px}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.lik label,.opt label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center;color:var(--mute);padding:8px 4px;border-radius:10px;cursor:pointer;min-height:44px}
+.lik label:has(input:checked),.opt label:has(input:checked){background:var(--soft);color:var(--ink);font-weight:600}
+.lik input,.opt input{width:20px;height:20px;accent-color:var(--hook)}
+.opt{display:flex;flex-wrap:wrap;gap:6px}.opt label{flex-direction:row}
+textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:96px}
+.err{color:var(--bad);font-weight:600}
+@media(max-width:900px){.roomwrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.lik{grid-template-columns:1fr}.lik label{flex-direction:row;justify-content:flex-start}.cap{padding:18px}
+  .top{padding:4px 12px 6px;gap:0 10px}.brand{font-size:17px}.brand .cs{display:none}.encl{font-size:14px;padding:6px 12px}
+  .steps{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px}.steps::-webkit-scrollbar{display:none}
+  .steps a{flex:none;font-size:14px;padding:6px 10px}
+  .band{padding-inline:14px}.pic{padding:14px;min-height:0}.cap p{font-size:16px}
+  .panel{padding:18px}.out{padding:12px 14px}fieldset{padding:12px}
+  footer{padding-bottom:84px!important}
+  .fab{right:12px;bottom:12px;padding:12px 16px;font-size:15px}
+  .chatbox{inset:0;width:100%;height:100dvh;border-radius:0;border:0}
+  .x{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" title="Back to the project page"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M15 2v13a6 6 0 1 1-12 0" fill="none" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/><path d="M3 15l-1-5 5 3" fill="#ff5a36"/></svg>Bait Check<span class="cs"> · Case 0412</span></a>
+  <nav class="steps"><a href="#story" data-v="story">Story</a><a href="#room" data-v="room">Investigate</a><a href="#quiz" data-v="quiz">Quiz</a><a href="#survey" data-v="survey">Survey</a></nav>
+  <a class="encl" href="#encyclopedia" data-v="encyclopedia">Encyclopedia</a>
+</header>
+
+<main>
+<section class="view band" id="v-story"><div class="col"><div id="book"></div></div></section>
+
+<section class="view band" id="v-room" hidden><div class="wrap">
+  <h2>The evidence room</h2>
+  <p style="margin:0 0 18px;max-width:70ch">Every object on Officer Dana’s desk is a trick the attacker used on Aina. Hover over, tap, or tab to each glowing object to examine it. Find all eight to close the investigation.</p>
+  <div class="roomwrap">
+    <div class="room" id="room"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<section class="view band" id="v-quiz" hidden><div class="col" id="quiz"></div></section>
+<section class="view band" id="v-survey" hidden><div class="col" id="survey"></div></section>
+<section class="view band" id="v-encyclopedia" hidden><div class="wrap">
+  <h2>Phishing encyclopedia</h2>
+  <p style="color:var(--mute);max-width:65ch;margin:0">Every trick from the case and more, each with a real-looking example and how to spot it.</p>
+  <div class="tools"><input id="eq" type="search" placeholder="Search, e.g. QR, urgent, link…" aria-label="Search the encyclopedia"><div id="cats" class="row" style="margin:0"></div></div>
+  <div class="grid" id="ents"></div>
+</div></section>
+</main>
+<button class="btn fab" id="fab" aria-controls="chat">Ask Officer Dana</button>
+<section class="chatbox" id="chat" hidden aria-label="Chat with Officer Dana">
+  <div class="chead"><div class="av" style="background:var(--hook)">D</div><div><b>Officer Dana</b><small><span class="dot" id="cdot"></span><span id="cstat">Checking…</span></small></div><button class="x" id="cx" aria-label="Close chat">×</button></div>
+  <div class="clog" id="clog" aria-live="polite"></div>
+  <form class="cform" id="cf"><textarea id="ci" placeholder="Paste a suspicious message or ask a question" aria-label="Your message"></textarea><button class="btn" id="cs">Send</button></form>
+  <div class="cnote">AI answers can be wrong. Never paste passwords, OTPs or IC numbers.</div>
+</section>
+<footer class="band" style="padding-block:22px;background:var(--sea);color:#cfe2ee;font-size:14px"><div class="wrap">Demo prototype for an FYP project. Every person, organisation, link and number in the case is made up. If you have been scammed in Malaysia, call the National Scam Response Centre at 997.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fl=s=>s.replace(/\{\{(.+?)\}\}/g,'<span class="fl">$1</span>');
+const done={story:false,room:false,quiz:false,survey:false};
+function msg(m){
+  const label={email:'Email',sms:'SMS'}[m.ch];
+  return `<div class="msg ${m.ch==='sms'?'sms':''}"><div class="mh"><div class="av">${m.name[0]}</div><div><b>${m.name}</b><small>${fl(m.from)}</small></div><span class="chan">${label}</span></div>${m.subj?`<div class="subj">${fl(m.subj)}</div>`:''}<div class="mb">${fl(m.body)}</div></div>`;
+}
+
+/* ---------- 1. STORYBOOK ---------- */
+const folder=`<svg viewBox="0 0 520 300" role="img" aria-label="A case folder stamped Case 0412 with a student photo clipped to it">
+<rect x="70" y="60" width="380" height="220" rx="14" fill="#c98a3c"/><path d="M70 74a14 14 0 0 1 14-14h120l20 20h212a14 14 0 0 1 14 14v6H70z" fill="#b57629"/>
+<rect x="96" y="96" width="330" height="170" rx="6" fill="#fdf8ef"/>
+<g fill="#cdbfa8"><rect x="230" y="122" width="170" height="10" rx="5"/><rect x="230" y="144" width="150" height="10" rx="5"/><rect x="230" y="166" width="164" height="10" rx="5"/><rect x="120" y="214" width="280" height="10" rx="5"/><rect x="120" y="236" width="220" height="10" rx="5"/></g>
+<rect x="120" y="112" width="90" height="86" rx="4" fill="#9fc3da"/><circle cx="165" cy="146" r="18" fill="#0b3d5c"/><path d="M135 198a30 26 0 0 1 60 0z" fill="#0b3d5c"/>
+<rect x="150" y="104" width="30" height="16" rx="3" fill="#8a96a3"/>
+<g transform="rotate(-12 330 200)"><rect x="262" y="176" width="150" height="48" rx="6" fill="none" stroke="#ff5a36" stroke-width="5"/><text x="337" y="208" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="24" fill="#ff5a36">CASE 0412</text></g>
+</svg>`;
+const officer=`<svg viewBox="0 0 520 300" role="img" aria-label="Officer Dana at a desk with a magnifying glass, looking at a laptop">
+<rect x="40" y="220" width="440" height="20" rx="6" fill="#7a5233"/><rect x="60" y="240" width="16" height="50" fill="#5d3e27"/><rect x="444" y="240" width="16" height="50" fill="#5d3e27"/>
+<rect x="250" y="136" width="170" height="84" rx="8" fill="#dbe8f1"/><rect x="262" y="148" width="146" height="62" rx="4" fill="#0f2130"/><rect x="236" y="216" width="198" height="8" rx="4" fill="#9db7c9"/>
+<g fill="#ff5a36"><rect x="274" y="160" width="90" height="8" rx="4"/></g><g fill="#5d7f96"><rect x="274" y="176" width="120" height="6" rx="3"/><rect x="274" y="190" width="100" height="6" rx="3"/></g>
+<circle cx="150" cy="110" r="34" fill="#f2c9a5"/><path d="M116 104a34 34 0 0 1 68 0q-10-22-34-22t-34 22z" fill="#2a2a33"/><rect x="112" y="92" width="76" height="12" rx="6" fill="#0b3d5c"/><rect x="128" y="78" width="44" height="18" rx="6" fill="#0b3d5c"/>
+<path d="M90 220q0-70 60-70t60 70z" fill="#0b3d5c"/><circle cx="150" cy="178" r="7" fill="#ffd166"/>
+<g transform="rotate(-30 236 170)"><circle cx="236" cy="150" r="22" fill="rgba(255,255,255,.25)" stroke="#ffd166" stroke-width="6"/><rect x="232" y="172" width="8" height="34" rx="4" fill="#ffd166"/></g>
+</svg>`;
+const pages=[
+ {pic:folder,who:'Cyber Crime Unit · Monday night',t:'Officer Dana Lim, an anti-phishing officer, opens a new file. A university student, Aina, has lost RM2,400, and her student account is sending scam emails to her whole class. Dana has one job: find out exactly how the attacker fooled her.'},
+ {pic:msg({ch:'email',name:'Cendekia IT Helpdesk',from:'helpdesk@{{cendekia-portal-verify.com}}',subj:'{{URGENT: Your account will be suspended in 24 hours}}',body:'<p>{{Dear Student,}} we detected unusual activity. {{Verify your password within 24 hours}} or lose access to your exam results.</p><p><span class="lk">{{cendekia-portal-verify.com/login}}</span></p>'}),who:'Aina’s statement',t:'“It started with this email from IT. Exams were next week and I panicked. The login page looked exactly like our portal, and it even had the padlock. So I typed my password.”'},
+ {pic:msg({ch:'sms',name:'KurierKilat',from:'{{+60 16-555 0192}}',body:'Your parcel MY2291 is on hold. Unpaid fee RM1.50. {{Pay within 12h}}: <span class="lk">{{kurierkilat-delivery.top/pay}}</span>'}),who:'Aina’s statement',t:'“Two days later I got this SMS. I really was waiting for a parcel, and it was only RM1.50. The page asked for my card number and the OTP. That’s when the RM2,400 went.”'},
+ {pic:officer,who:'Officer Dana',t:'“The attacker knew Aina was a student, knew she was stressed about exams, and knew she was waiting for a parcel. Scams like this aren’t luck. They’re built from tricks, and every trick leaves evidence. Let’s go through it together.”',end:1}
+];
+let pg=0;
+function story(){
+  const p=pages[pg];
+  $('#book').innerHTML=`<div class="meta" style="margin-bottom:12px"><span>Chapter 1 · The case</span><span>Page ${pg+1} of ${pages.length}</span></div>
+  <article class="book"><div class="pic">${p.pic}</div><div class="cap"><div class="who">${p.who}</div>${pg===0?'<h1 style="margin-top:6px">Case 0412: The vanishing savings</h1>':''}<p>${p.t}</p></div></article>
+  <div class="pager"><button class="btn ghost" id="pPrev" ${pg===0?'disabled':''}>Back</button><div class="dots">${pages.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</div>${p.end?'<a class="btn" href="#room" id="pGo">Enter the evidence room</a>':'<button class="btn" id="pNext">Next page</button>'}</div>`;
+  $('#pPrev').onclick=()=>{pg--;story()};
+  const n=$('#pNext');if(n)n.onclick=()=>{pg++;story()};
+  const g=$('#pGo');if(g)g.onclick=()=>{done.story=true;steps()};
+}
+addEventListener('keydown',e=>{if(view!=='story'||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&pg<pages.length-1){pg++;story()}if(e.key==='ArrowLeft'&&pg>0){pg--;story()}});
+
+/* ---------- 2. EVIDENCE ROOM ---------- */
+const ev={
+ spoof:['Spoofing','The fake IT badge','The attacker called himself “Cendekia IT Helpdesk”. Anyone can type any display name.','helpdesk@cendekia-portal-verify.com — a display name the university uses, on an address it doesn’t own.','Ignore the name. Read the full address after the @.'],
+ domain:['Look-alike domain','The laptop on the desk','The login link went to cendekia-portal-verify.com, made to look like the real portal.','The real portal lives on cendekia.edu.my. Extra words like “-verify” or “-secure” are a warning.','Read the web address from the right, and type the real address yourself.'],
+ urgency:['Urgency','The calendar circled “24 HRS”','“Suspended in 24 hours” right before exams made Aina act before she thought.','Short deadlines plus a threat: losing access, fines, account closure.','Real organisations give you time. Pressure is a reason to slow down.'],
+ padlock:['The padlock myth','The poster on the wall','Aina trusted the fake page because it showed a padlock.','The padlock (HTTPS) only means the connection is encrypted. Scam sites get one for free.','Judge the address, never the padlock.'],
+ sms:['Smishing','The phone','The RM1.50 parcel SMS was phishing by text message.','Tiny fees, delivery holds, bank “freezes”, all with a link.','Check through the courier’s or bank’s official app, never the SMS link.'],
+ social:['Social engineering','The pinboard','The attacker studied Aina: her university, her exam dates, her online shopping. The story fit her life.','Messages built around what you are worried about or waiting for.','Notice the feeling a message gives you. Panic and excitement are tools.'],
+ attach:['Malicious attachment','The folder labelled .docm','The attacker’s next email offered a “scholarship form”: Scholarship_Form.docm.','Office files that ask you to “Enable content” can run harmful code (macros).','Never enable content on an unexpected file. Check with the sender another way.'],
+ qr:['Quishing','The parking ticket with a QR code','The same gang sticks fake “fine” notes with QR codes on cars around campus.','A QR code hides the web address until you scan it.','Look at the address your phone shows before opening it. Pay through official apps.']
+};
+const keys=Object.keys(ev);const found=new Set();let cur=null;
+const ring=(x,y,r)=>`<circle class="ring" cx="${x}" cy="${y}" r="${r}"/>`;
+$('#room').innerHTML=`<svg viewBox="0 0 800 500" role="group" aria-label="Evidence room. Eight objects can be examined.">
+<rect width="800" height="500" fill="#123a55"/><rect y="0" width="800" height="330" fill="#174866"/>
+<rect x="40" y="40" width="200" height="140" rx="6" fill="#0a2436"/><g fill="#1f5577"><rect x="60" y="110" width="30" height="70"/><rect x="96" y="80" width="40" height="100"/><rect x="142" y="120" width="26" height="60"/><rect x="174" y="95" width="46" height="85"/></g><g fill="#ffd166" opacity=".8"><rect x="104" y="92" width="6" height="6"/><rect x="120" y="110" width="6" height="6"/><rect x="186" y="108" width="6" height="6"/><rect x="200" y="130" width="6" height="6"/></g><path d="M40 110h200M140 40v140" stroke="#174866" stroke-width="6"/>
+<g class="item" tabindex="0" role="button" data-k="urgency" aria-label="Calendar"><g class="obj"><rect x="280" y="50" width="110" height="120" rx="8" fill="#fdf8ef"/><rect x="280" y="50" width="110" height="28" rx="8" fill="#c4321a"/><g fill="#cdbfa8">${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${292+c*19}" y="${90+r*18}" width="12" height="10" rx="2"/>`).join('')).join('')}</g><ellipse cx="349" cy="122" rx="22" ry="14" fill="none" stroke="#ff5a36" stroke-width="4"/><text x="349" y="160" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="15" fill="#c4321a">24 HRS</text></g>${ring(335,110,72)}</g>
+<g class="item" tabindex="0" role="button" data-k="padlock" aria-label="Padlock poster"><g class="obj"><rect x="430" y="44" width="100" height="136" rx="6" fill="#e8f1f7"/><rect x="455" y="100" width="50" height="40" rx="6" fill="#0b7a4b"/><path d="M465 100v-12a15 15 0 0 1 30 0v12" fill="none" stroke="#0b7a4b" stroke-width="7"/><path d="M450 70l60 90M510 70l-60 90" stroke="#c4321a" stroke-width="5" opacity=".85"/></g>${ring(480,112,78)}</g>
+<g class="item" tabindex="0" role="button" data-k="social" aria-label="Pinboard"><g class="obj"><rect x="570" y="40" width="190" height="150" rx="8" fill="#b9874d"/><rect x="582" y="52" width="166" height="126" rx="4" fill="#d3a467"/><rect x="596" y="64" width="44" height="52" fill="#fff"/><circle cx="618" cy="84" r="10" fill="#0b3d5c"/><path d="M604 116a14 12 0 0 1 28 0" fill="#0b3d5c"/><rect x="680" y="66" width="56" height="30" fill="#fff"/><rect x="664" y="126" width="70" height="38" fill="#fff"/><rect x="600" y="134" width="40" height="30" fill="#ffd166"/><path d="M618 70L708 80L699 140L620 148Z" fill="none" stroke="#c4321a" stroke-width="2"/><g fill="#c4321a"><circle cx="618" cy="70" r="5"/><circle cx="708" cy="80" r="5"/><circle cx="699" cy="140" r="5"/><circle cx="620" cy="148" r="5"/></g></g>${ring(665,115,98)}</g>
+<g class="item" tabindex="0" role="button" data-k="spoof" aria-label="ID badge"><g class="obj"><path d="M90 200q20 30 40 52" stroke="#ff5a36" stroke-width="5" fill="none"/><rect x="104" y="248" width="70" height="90" rx="8" fill="#fff" transform="rotate(8 139 293)"/><g transform="rotate(8 139 293)"><rect x="118" y="262" width="42" height="34" rx="4" fill="#9fc3da"/><rect x="114" y="304" width="50" height="7" rx="3" fill="#0b3d5c"/><rect x="118" y="317" width="40" height="6" rx="3" fill="#cdbfa8"/><text x="139" y="285" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="12" fill="#0b3d5c">IT</text></g></g>${ring(140,290,56)}</g>
+<rect x="0" y="330" width="800" height="170" fill="#0d2d43"/><rect x="200" y="340" width="580" height="26" rx="6" fill="#8a5c38"/><rect x="200" y="362" width="580" height="12" fill="#6b4529"/><rect x="220" y="374" width="20" height="126" fill="#5d3e27"/><rect x="740" y="374" width="20" height="126" fill="#5d3e27"/>
+<g class="item" tabindex="0" role="button" data-k="domain" aria-label="Laptop"><g class="obj"><rect x="300" y="236" width="170" height="104" rx="8" fill="#dbe8f1"/><rect x="310" y="246" width="150" height="84" rx="4" fill="#0f2130"/><rect x="318" y="256" width="134" height="14" rx="7" fill="#1f3a4e"/><rect x="324" y="261" width="90" height="4" rx="2" fill="#ff5a36"/><rect x="330" y="280" width="110" height="10" rx="3" fill="#2b86bd"/><rect x="340" y="298" width="90" height="8" rx="3" fill="#5d7f96"/><rect x="340" y="312" width="90" height="8" rx="3" fill="#5d7f96"/><path d="M286 340h198l-10 10H296z" fill="#9db7c9"/></g>${ring(385,290,74)}</g>
+<g class="item" tabindex="0" role="button" data-k="sms" aria-label="Phone"><g class="obj"><rect x="510" y="270" width="48" height="74" rx="8" fill="#1d2b36"/><rect x="515" y="278" width="38" height="56" rx="3" fill="#e8f1f7"/><rect x="519" y="286" width="28" height="14" rx="5" fill="#9fc3da"/><rect x="519" y="306" width="22" height="6" rx="3" fill="#ff5a36"/><rect x="519" y="316" width="26" height="6" rx="3" fill="#9fc3da"/></g>${ring(534,306,46)}</g>
+<g class="item" tabindex="0" role="button" data-k="attach" aria-label="Folder"><g class="obj"><rect x="590" y="300" width="100" height="44" rx="4" fill="#c98a3c"/><path d="M590 304a4 4 0 0 1 4-4h30l8 8h58v-4" fill="#b57629"/><rect x="604" y="290" width="76" height="18" rx="3" fill="#fdf8ef"/><text x="642" y="303" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="11" fill="#c4321a">.docm</text></g>${ring(640,318,52)}</g>
+<g class="item" tabindex="0" role="button" data-k="qr" aria-label="Parking ticket"><g class="obj"><rect x="704" y="300" width="58" height="44" rx="3" fill="#ffd166" transform="rotate(-8 733 322)"/><g transform="rotate(-8 733 322)" fill="#1d2b36"><rect x="712" y="308" width="26" height="26"/><rect x="716" y="312" width="7" height="7" fill="#ffd166"/><rect x="727" y="312" width="7" height="7" fill="#ffd166"/><rect x="716" y="323" width="7" height="7" fill="#ffd166"/><rect x="743" y="312" width="12" height="4"/><rect x="743" y="320" width="10" height="4"/></g></g>${ring(733,322,40)}</g>
+</svg>`;
+function panel(){
+  const n=found.size,all=n===keys.length;
+  let h=`<div class="meta"><span>Evidence found</span><span>${n} of ${keys.length}</span></div><div class="meter"><i style="width:${n/keys.length*100}%"></i></div>`;
+  if(cur){const e=ev[cur];h+=`<div class="tag" style="margin-top:14px">${e[1]}</div><h3>${e[0]}</h3><p style="margin:0">${e[2]}</p><dl><dt>What it looks like</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl>`}
+  else h+=`<h3 style="margin-top:14px">Start anywhere</h3><p style="margin:0;color:var(--mute)">Hover over, tap, or tab to a glowing object. Each one is a phishing method the attacker used.</p>`;
+  h+=`<div class="found-list">${keys.map(k=>`<span class="${found.has(k)?'y':''}">${found.has(k)?'✓ ':''}${ev[k][0]}</span>`).join('')}</div>`;
+  h+=all?`<div class="out g" style="margin-bottom:0"><h3>Investigation complete</h3><p>You found every trick. Now prove what you learned.</p></div><div class="row"><a class="btn" href="#quiz">Close the case: quiz →</a></div>`:`<p class="note" style="margin-top:14px">Find all eight to unlock the quiz.</p>`;
+  $('#panel').innerHTML=h;
+}
+function inspect(k){cur=k;found.add(k);document.querySelectorAll('.item').forEach(i=>{i.classList.toggle('cur',i.dataset.k===k);i.classList.toggle('found',found.has(i.dataset.k))});if(found.size===keys.length)done.room=true;steps();panel()}
+document.querySelectorAll('.item').forEach(i=>{const k=i.dataset.k;i.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')inspect(k)});i.addEventListener('focus',()=>inspect(k));i.addEventListener('click',()=>{inspect(k);if(innerWidth<=900)$('#panel').scrollIntoView({behavior:'smooth',block:'nearest'})});i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(k)}})});
+panel();
+
+/* ---------- 3. QUIZ ---------- */
+const qs=[
+['The “IT Helpdesk” email came from helpdesk@cendekia-portal-verify.com. What gave it away?',['It had the university logo','The address after the @ is not the university’s domain','It was sent early in the morning'],1,'A display name costs nothing to fake. The domain after the @ shows who really sent it.'],
+['Why did the attacker write “suspended in 24 hours”?',['To create urgency so Aina would not stop to check','Because accounts really expire every 24 hours','To sound more polite'],0,'Urgency is one of the oldest tricks. Real organisations give you time.'],
+['The fake login page showed a padlock. What does the padlock prove?',['The website is the real portal','The website is safe to type a password into','Only that the connection is encrypted'],2,'Scam sites get padlocks for free. Judge the address, not the padlock.'],
+['Which web address really belongs to the university?',['cendekia.edu.my.login-verify.net','cendekia.edu.my','cendekia-edu.my'],1,'Read from the right: in the first one, the real owner is login-verify.net.'],
+['What was the safest response to the RM1.50 parcel SMS?',['Pay quickly because it is a small amount','Open the link just to look','Check the tracking number in the courier’s official app'],2,'The small fee was bait. The real target was the card number and OTP.'],
+['Scholarship_Form.docm asks you to click “Enable content”. What do you do?',['Enable it, because it is only a form','Do not enable it, and check with the scholarship office','Forward it to friends so they can apply too'],1,'.docm files can carry macros: code that can install malware when enabled.'],
+['How did the attacker make the story fit Aina so well?',['Social engineering: studying her life and worries','Luck','Hacking her laptop first'],0,'Attackers build messages around what you fear or are waiting for: exams, parcels, money.'],
+['Aina already typed her password into the fake page. What should she do first?',['Wait and see if anything happens','Delete the email','Change the password, turn on two-factor login and report it to IT'],2,'Acting fast limits the damage. If card details were shared, call the bank and 997 too.']
+];
+let qi=0,qp=0,qa=null;
+function quiz(){
+  const el=$('#quiz');
+  if(qi>=qs.length){
+    done.quiz=true;steps();
+    el.innerHTML=`<div class="meta"><span>Chapter 3 · Close the case</span></div><h2>Case closed</h2><div class="score">${qp}/${qs.length}</div><p style="font-size:17px">${qp===qs.length?'Perfect. Officer Dana would hire you.':qp>=6?'Sharp work, detective. Revisit the evidence room for the ones you missed.':'A good start. Go back to the evidence room, then try again.'}</p><div class="row"><a class="btn" href="#survey">One last step: survey →</a><button class="btn ghost" id="qAgain">Retake the quiz</button></div>`;
+    $('#qAgain').onclick=()=>{qi=0;qp=0;qa=null;quiz()};return;
+  }
+  const [q,opts,ans,why]=qs[qi];
+  el.innerHTML=`<div class="meta"><span>Chapter 3 · Question ${qi+1} of ${qs.length}</span><span>Score: ${qp}</span></div><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div>
+  <h2>${q}</h2><div class="choices">${opts.map((o,i)=>`<button class="ch ${qa!==null&&i===ans?'right':''} ${qa===i&&i!==ans?'wrong':''}" data-i="${i}" ${qa!==null?'disabled':''}>${o}</button>`).join('')}</div>
+  ${qa!==null?`<div class="out ${qa===ans?'g':'b'}"><h3>${qa===ans?'Correct':'Not quite'}</h3><p>${why}</p></div><button class="btn" id="qNext">${qi+1<qs.length?'Next question →':'See my result'}</button>`:''}`;
+  el.querySelectorAll('.ch:not(:disabled)').forEach(b=>b.onclick=()=>{qa=+b.dataset.i;if(qa===ans)qp++;quiz()});
+  const n=$('#qNext');if(n)n.onclick=()=>{qi++;qa=null;quiz();scrollTo(0,0)};
+}
+
+/* ---------- 4. SURVEY ---------- */
+const L=['Strongly disagree','Disagree','Neutral','Agree','Strongly agree'];
+const S=['The story kept me interested from start to finish.','Exploring the evidence room helped me understand phishing methods.','I can now recognise a phishing message better than before.','This website is more engaging than posters or text articles about phishing.','The website was easy to use on my device.'];
+function survey(){
+  $('#survey').innerHTML=`<div class="meta"><span>Chapter 4 · Your feedback</span></div><h2>Help improve Bait Check</h2><p style="margin-top:0">Your answers help evaluate this website for a final year project. It takes about one minute.</p>
+  <form id="sf" novalidate>
+  <fieldset><legend>I am a…</legend><div class="opt">${['College or university student','Secondary school student','Working adult','Other'].map(o=>`<label><input type="radio" name="who" value="${o}">${o}</label>`).join('')}</div></fieldset>
+  ${S.map((s,i)=>`<fieldset><legend>${s}</legend><div class="lik">${L.map((l,j)=>`<label><input type="radio" name="s${i}" value="${j+1}">${l}</label>`).join('')}</div></fieldset>`).join('')}
+  <fieldset><legend>Have you ever received a phishing message?</legend><div class="opt">${['Yes','No','Not sure'].map(o=>`<label><input type="radio" name="got" value="${o}">${o}</label>`).join('')}</div></fieldset>
+  <fieldset><legend>What would you improve? (optional)</legend><textarea name="fb" aria-label="What would you improve?"></textarea></fieldset>
+  <p class="err" id="serr" hidden>Please answer every question except the last one.</p>
+  <button class="btn" type="submit">Submit survey</button>
+  <p class="note">Demo version: answers are not sent anywhere yet. They are shown back to you after submitting.</p></form>`;
+  $('#sf').onsubmit=e=>{
+    e.preventDefault();const f=new FormData(e.target);
+    const need=['who','got',...S.map((_,i)=>'s'+i)];
+    if(need.some(k=>!f.get(k))){$('#serr').hidden=false;return}
+    done.survey=true;steps();
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    const avg=(S.reduce((a,_,i)=>a+ +f.get('s'+i),0)/S.length).toFixed(1);
+    $('#survey').innerHTML=`<h2>Thank you, detective</h2><p style="font-size:17px">Case 0412 is officially closed. Your quiz score was <b>${qp}/${qs.length}</b> and your average rating was <b>${avg} / 5</b>.</p>
+    <div class="out g"><h3>Your answers</h3><p>${esc(f.get('who'))}</p><ul style="margin:8px 0 0;padding-left:20px">${S.map((s,i)=>`<li>${s} <b>${L[f.get('s'+i)-1]}</b></li>`).join('')}<li>Received phishing before: <b>${esc(f.get('got'))}</b></li>${f.get('fb')?`<li>Suggestion: ${esc(f.get('fb'))}</li>`:''}</ul></div>
+    <div class="row"><a class="btn ghost" href="#story" id="restart">Start a new case</a></div>`;
+    $('#restart').onclick=()=>{pg=0;story()};
+  };
+}
+
+/* ---------- ENCYCLOPEDIA ---------- */
+const E=[
+['Phishing','Types','A message pretending to be a trusted person or organisation, sent to steal passwords, money or personal data.','An email “from IT” asking you to verify your password.','Unexpected request + urgency + a link or attachment.'],
+['Spear phishing','Types','Phishing aimed at one person or a small group, using details about them to seem real.','An email naming your course and lecturer, asking you to re-submit an assignment through a fake link.','Personal details are not proof. Check the sender address and what it asks you to do.'],
+['Smishing','Types','Phishing by SMS.','“Parcel on hold, pay RM1.50 at this link.”','Companies rarely ask for payment by SMS link. Use the official app.'],
+['Vishing','Types','Phishing by phone call, often pretending to be a bank, the police or a court.','“This is the police. Your IC is linked to money laundering. Transfer your savings to a safe account.”','Hang up and call the organisation back on its official number.'],
+['Quishing','Types','Phishing through QR codes, which hide the web address until scanned.','A fake “parking fine” note with a QR code on a car windscreen.','Read the address your phone shows before opening it. Pay through official apps.'],
+['Clone phishing','Types','A copy of a real email you received before, with the link or attachment swapped for a harmful one.','A “resent” lecture notes email with a new attachment.','Unexpected “resend” or “updated version” messages deserve a check with the sender.'],
+['Whaling','Types','Spear phishing aimed at important people such as deans, directors or finance staff.','A fake “urgent invoice” sent to a faculty finance officer.','Any payment change request must be confirmed by phone.'],
+['Social engineering','Tricks','Manipulating people rather than computers: using trust, fear, curiosity or kindness to make you act.','A caller pretending to be a classmate who “forgot” the group login.','Notice how a message makes you feel. Strong emotion is the attacker’s tool.'],
+['Urgency','Tricks','Pressure to act now so you do not stop to think.','“Your account will be suspended in 24 hours.”','Real organisations give reasonable time and other ways to check.'],
+['Authority','Tricks','Pretending to be someone you obey: a dean, a bank, the police.','“The Dean needs gift cards urgently.”','Check the sender address, then confirm through a contact you already know.'],
+['Spoofing','Tricks','Faking the sender name, number or address so a message looks official.','The name “Cendekia IT Helpdesk” on an address at a different domain.','Look at the full address after the @, not just the name shown.'],
+['Look-alike domains','Tricks','Web addresses made to resemble real ones with extra words, swapped letters or a different ending.','cendekia.edu.my.mailbox-quota.net','Read the address from the right: the real owner is the part just before the first single slash.'],
+['Malicious attachments','Tricks','Files that run harmful code when opened, often Office files with macros or disguised files.','Scholarship_Form.docm or invoice.pdf.exe','Never click “Enable content” on an unexpected file.'],
+['The padlock myth','Myths','The padlock (HTTPS) only means the connection is encrypted. Scam sites have padlocks too.','A fake bank login page with a padlock icon.','Judge the address, not the padlock.'],
+['AI-written phishing','Myths','AI tools write scam messages with perfect grammar and copy company writing styles.','A flawless job offer that asks for a registration fee.','Spelling mistakes are no longer a reliable sign. Focus on what the message asks you to do.'],
+['If you already clicked','Help','Act fast: it limits the damage.','You typed your password into a fake page.','Change that password and any reused ones, turn on two-factor login, call your bank if card details were shared, and report to your university IT team. In Malaysia, call the National Scam Response Centre at 997.']
+];
+const cats=['All',...new Set(E.map(e=>e[1]))];let cat='All';
+$('#cats').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+function ency(){
+  const t=$('#eq').value.trim().toLowerCase();
+  const r=E.filter(e=>(cat==='All'||e[1]===cat)&&(!t||e.join(' ').toLowerCase().includes(t)));
+  $('#ents').innerHTML=r.length?r.map(e=>`<article class="ent"><span class="cat">${e[1]}</span><h3>${e[0]}</h3><p>${e[2]}</p><dl><dt>Example</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl></article>`).join(''):'<p class="note" style="font-size:16px">No entries match. Try another word, or ask Officer Dana.</p>';
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+}
+$('#eq').addEventListener('input',ency);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;ency()}});
+ency();
+
+/* ---------- CHAT (local AI on the project laptop) ---------- */
+const API='https://desktop-dlac41o.taila38d1a.ts.net';
+const hist=[];let busy=false,online=null;
+const escH=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function md(s){
+  const lines=escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+    if(m){if(!ul){h+='<ul>';ul=true}h+=`<li>${m[1]}</li>`}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=`<p>${l}</p>`}}
+  return h+(ul?'</ul>':'');
+}
+function bub(cls,html){const d=document.createElement('div');d.className='bub '+cls;d.innerHTML=html;$('#clog').append(d);$('#clog').scrollTop=1e9;return d}
+function status(s){online=s;$('#cdot').className='dot '+(s?'on':'off');$('#cstat').textContent=s?'Online · running on a local GPU':'Offline right now';}
+async function ping(){try{const r=await fetch(API+'/health',{cache:'no-store',signal:AbortSignal.timeout(15000)});status(r.ok)}catch{status(false)}}
+function greet(){
+  bub('a',md('Hi, I’m Officer Dana. Paste any message you’re unsure about, or ask me anything about phishing.'));
+  const s=document.createElement('div');s.className='sugg';
+  s.innerHTML=['Is “your parcel is on hold, pay RM1.50” a scam?','What is quishing?','I clicked a phishing link. What now?'].map(q=>`<button type="button">${q}</button>`).join('');
+  s.onclick=e=>{const b=e.target.closest('button');if(b){s.remove();ask(b.textContent)}};$('#clog').append(s);
+}
+async function ask(text){
+  if(busy||!text.trim())return;busy=true;$('#cs').disabled=true;
+  hist.push({role:'user',content:text});bub('u',escH(text));
+  const a=bub('a','<p class="note">Officer Dana is thinking…</p>');let out='';
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-12)})});
+    clearTimeout(tm);
+    if(!r.ok){let m='Officer Dana is offline right now. The rest of the site still works.';try{m=(await r.json()).error||m}catch{}throw new Error(m)}
+    status(true);const rd=r.body.getReader(),dec=new TextDecoder();
+    for(;;){const {done:d,value}=await rd.read();if(d)break;out+=dec.decode(value,{stream:true});a.innerHTML=md(out);$('#clog').scrollTop=1e9}
+    if(!out.trim())throw new Error('No answer came back. Please try again.');
+    hist.push({role:'assistant',content:out});
+  }catch(e){clearTimeout(tm);a.remove();hist.pop();bub('e',escH(e.name==='AbortError'?'No answer arrived. If your browser asked to allow access to devices on your local network, choose Allow, then send your message again.':e.message.startsWith('Failed')||e.message.includes('NetworkError')?'Officer Dana is offline right now (the AI laptop is switched off). The rest of the site still works.':e.message));ping()}
+  busy=false;$('#cs').disabled=false;
+}
+$('#fab').onclick=()=>{$('#chat').hidden=false;$('#fab').hidden=true;if(!$('#clog').children.length)greet();ping();$('#ci').focus()};
+$('#cx').onclick=()=>{$('#chat').hidden=true;$('#fab').hidden=false;$('#fab').focus()};
+$('#cf').onsubmit=e=>{e.preventDefault();const t=$('#ci').value;$('#ci').value='';ask(t)};
+$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cf').requestSubmit()}});
+
+/* ---------- ROUTER ---------- */
+let view='story';
+function steps(){document.querySelectorAll('.steps a,.encl').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.classList.toggle('done',done[a.dataset.v]&&a.dataset.v!==view)})}
+function route(){
+  const h=location.hash.slice(1);view=['story','room','quiz','survey','encyclopedia'].includes(h)?h:'story';
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+view);
+  if(view!=='story')done.story=true;
+  steps();scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+story();quiz();survey();route();
+}
+</script>
+</body>
+</html>
