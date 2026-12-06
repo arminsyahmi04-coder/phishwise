@@ -117,8 +117,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 /* quiz */
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;font-weight:600}
 .bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 20px}.bar i{display:block;height:100%;background:var(--hook);transition:width .4s}
-#quiz h2{text-wrap:pretty;overflow-wrap:anywhere}
-.choices{display:grid;gap:10px}
+#quiz h2{text-wrap:wrap;overflow-wrap:anywhere}
+.choices{display:grid;gap:10px}.choices .stk>*{display:grid}
 .ch{text-align:left;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:44px;cursor:pointer}
 .ch:hover:not(:disabled){border-color:var(--hook)}
 .ch:disabled{cursor:default;opacity:.55}.ch.right{opacity:1;border-color:var(--good)}.ch.wrong{opacity:1;border-color:var(--bad)}
