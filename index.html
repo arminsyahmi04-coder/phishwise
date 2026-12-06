@@ -350,7 +350,7 @@ function md(s){
 }
 function bub(cls,html){const d=document.createElement('div');d.className='bub '+cls;d.innerHTML=html;$('#clog').append(d);$('#clog').scrollTop=1e9;return d}
 function status(s){online=s;$('#cdot').className='dot '+(s?'on':'off');$('#cstat').textContent=s?'Online · running on a local GPU':'Offline right now';}
-async function ping(){try{const r=await fetch(API+'/health',{cache:'no-store'});status(r.ok)}catch{status(false)}}
+async function ping(){try{const r=await fetch(API+'/health',{cache:'no-store',signal:AbortSignal.timeout(15000)});status(r.ok)}catch{status(false)}}
 function greet(){
   bub('a',md('Hi, I’m Officer Dana. Paste any message you’re unsure about, or ask me anything about phishing.'));
   const s=document.createElement('div');s.className='sugg';
@@ -361,14 +361,16 @@ async function ask(text){
   if(busy||!text.trim())return;busy=true;$('#cs').disabled=true;
   hist.push({role:'user',content:text});bub('u',escH(text));
   const a=bub('a','<p class="note">Officer Dana is thinking…</p>');let out='';
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
   try{
-    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-12)})});
+    const r=await fetch(API+'/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-12)})});
+    clearTimeout(tm);
     if(!r.ok){let m='Officer Dana is offline right now. The rest of the site still works.';try{m=(await r.json()).error||m}catch{}throw new Error(m)}
     status(true);const rd=r.body.getReader(),dec=new TextDecoder();
     for(;;){const {done:d,value}=await rd.read();if(d)break;out+=dec.decode(value,{stream:true});a.innerHTML=md(out);$('#clog').scrollTop=1e9}
     if(!out.trim())throw new Error('No answer came back. Please try again.');
     hist.push({role:'assistant',content:out});
-  }catch(e){a.remove();hist.pop();bub('e',escH(e.message.startsWith('Failed')||e.message.includes('NetworkError')?'Officer Dana is offline right now (the AI laptop is switched off). The rest of the site still works.':e.message));ping()}
+  }catch(e){clearTimeout(tm);a.remove();hist.pop();bub('e',escH(e.name==='AbortError'?'No answer arrived. If your browser asked to allow access to devices on your local network, choose Allow, then send your message again.':e.message.startsWith('Failed')||e.message.includes('NetworkError')?'Officer Dana is offline right now (the AI laptop is switched off). The rest of the site still works.':e.message));ping()}
   busy=false;$('#cs').disabled=false;
 }
 $('#fab').onclick=()=>{$('#chat').hidden=false;$('#fab').hidden=true;if(!$('#clog').children.length)greet();ping();$('#ci').focus()};
