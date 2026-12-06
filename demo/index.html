@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Case 0412: Bait Check</title>
+<title>Case 0412: PhishWise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -149,7 +149,7 @@ textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;b
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../" title="Back to the project page"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M15 2v13a6 6 0 1 1-12 0" fill="none" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/><path d="M3 15l-1-5 5 3" fill="#ff5a36"/></svg>Bait Check<span class="cs"> · Case 0412</span></a>
+  <a class="brand" href="../" title="Back to the project page"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M15 2v13a6 6 0 1 1-12 0" fill="none" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/><path d="M3 15l-1-5 5 3" fill="#ff5a36"/></svg>PhishWise<span class="cs"> · Case 0412</span></a>
   <nav class="steps"><a href="#story" data-v="story">Story</a><a href="#room" data-v="room">Investigate</a><a href="#quiz" data-v="quiz">Quiz</a><a href="#survey" data-v="survey">Survey</a></nav>
   <a class="encl" href="#encyclopedia" data-v="encyclopedia">Encyclopedia</a>
 </header>
@@ -328,7 +328,7 @@ function quiz(){
 const L=['Strongly disagree','Disagree','Neutral','Agree','Strongly agree'];
 const S=['The story kept me interested from start to finish.','Exploring the evidence room helped me understand phishing methods.','I can now recognise a phishing message better than before.','This website is more engaging than posters or text articles about phishing.','The website was easy to use on my device.'];
 function survey(){
-  $('#survey').innerHTML=`<div class="meta"><span>Chapter 4 · Your feedback</span></div><h2>Help improve Bait Check</h2><p style="margin-top:0">Your answers help evaluate this website for a final year project. It takes about one minute.</p>
+  $('#survey').innerHTML=`<div class="meta"><span>Chapter 4 · Your feedback</span></div><h2>Help improve PhishWise</h2><p style="margin-top:0">Your answers help evaluate this website for a final year project. It takes about one minute.</p>
   <form id="sf" novalidate>
   <fieldset><legend>I am a…</legend><div class="opt">${['College or university student','Secondary school student','Working adult','Other'].map(o=>`<label><input type="radio" name="who" value="${o}">${o}</label>`).join('')}</div></fieldset>
   ${S.map((s,i)=>`<fieldset><legend>${s}</legend><div class="lik">${L.map((l,j)=>`<label><input type="radio" name="s${i}" value="${j+1}">${l}</label>`).join('')}</div></fieldset>`).join('')}
