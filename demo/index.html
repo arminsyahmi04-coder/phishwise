@@ -290,7 +290,7 @@ function panel(){
   if(cur){const e=ev[cur];h+=`<div class="tag" style="margin-top:14px">${e[1]}</div><h3>${e[0]}</h3><p style="margin:0">${e[2]}</p><dl><dt>What it looks like</dt><dd>${e[3]}</dd><dt>How to spot it</dt><dd>${e[4]}</dd></dl>`}
   else h+=`<h3 style="margin-top:14px">Start anywhere</h3><p style="margin:0;color:var(--mute)">Hover over, tap, or tab to a glowing object. Each one is a phishing method the attacker used.</p>`;
   h+=`<div class="found-list">${keys.map(k=>`<span class="${found.has(k)?'y':''}">${found.has(k)?'✓ ':''}${ev[k][0]}</span>`).join('')}</div>`;
-  h+=all?`<div class="out g" style="margin-bottom:0"><h3>Investigation complete</h3><p>You found every trick. Now prove what you learned.</p></div><div class="row"><a class="btn" href="#quiz">Close the case: quiz →</a></div>`:`<p class="note" style="margin-top:14px">Find all eight to unlock the quiz.</p>`;
+  h+=all?`<div class="out g" style="margin-bottom:0"><h3>Investigation complete</h3><p>You found every trick. Now prove what you learned.</p></div><div class="row"><a class="btn" href="#quiz">Close the case: quiz</a></div>`:`<p class="note" style="margin-top:14px">Find all eight to unlock the quiz.</p>`;
   $('#panel').innerHTML=h;
 }
 function inspect(k){cur=k;found.add(k);document.querySelectorAll('.item').forEach(i=>{i.classList.toggle('cur',i.dataset.k===k);i.classList.toggle('found',found.has(i.dataset.k))});if(found.size===keys.length)done.room=true;steps();panel()}
@@ -313,13 +313,13 @@ function quiz(){
   const el=$('#quiz');
   if(qi>=qs.length){
     done.quiz=true;steps();
-    el.innerHTML=`<div class="meta"><span>Chapter 3 · Close the case</span></div><h2>Case closed</h2><div class="score">${qp}/${qs.length}</div><p style="font-size:17px">${qp===qs.length?'Perfect. Officer Dana would hire you.':qp>=6?'Sharp work, detective. Revisit the evidence room for the ones you missed.':'A good start. Go back to the evidence room, then try again.'}</p><div class="row"><a class="btn" href="#survey">One last step: survey →</a><button class="btn ghost" id="qAgain">Retake the quiz</button></div>`;
+    el.innerHTML=`<div class="meta"><span>Chapter 3 · Close the case</span></div><h2>Case closed</h2><div class="score">${qp}/${qs.length}</div><p style="font-size:17px">${qp===qs.length?'Perfect. Officer Dana would hire you.':qp>=6?'Sharp work, detective. Revisit the evidence room for the ones you missed.':'A good start. Go back to the evidence room, then try again.'}</p><div class="row"><a class="btn" href="#survey">One last step: survey</a><button class="btn ghost" id="qAgain">Retake the quiz</button></div>`;
     $('#qAgain').onclick=()=>{qi=0;qp=0;qa=null;quiz()};return;
   }
   const [q,opts,ans,why]=qs[qi];
   el.innerHTML=`<div class="meta"><span>Chapter 3 · Question ${qi+1} of ${qs.length}</span><span>Score: ${qp}</span></div><div class="bar"><i style="width:${qi/qs.length*100}%"></i></div>
   <h2>${q}</h2><div class="choices">${opts.map((o,i)=>`<button class="ch ${qa!==null&&i===ans?'right':''} ${qa===i&&i!==ans?'wrong':''}" data-i="${i}" ${qa!==null?'disabled':''}>${o}</button>`).join('')}</div>
-  ${qa!==null?`<div class="out ${qa===ans?'g':'b'}"><h3>${qa===ans?'Correct':'Not quite'}</h3><p>${why}</p></div><button class="btn" id="qNext">${qi+1<qs.length?'Next question →':'See my result'}</button>`:''}`;
+  ${qa!==null?`<div class="out ${qa===ans?'g':'b'}"><h3>${qa===ans?'Correct':'Not quite'}</h3><p>${why}</p></div><button class="btn" id="qNext">${qi+1<qs.length?'Next question':'See my result'}</button>`:''}`;
   el.querySelectorAll('.ch:not(:disabled)').forEach(b=>b.onclick=()=>{qa=+b.dataset.i;if(qa===ans)qp++;quiz()});
   const n=$('#qNext');if(n)n.onclick=()=>{qi++;qa=null;quiz();scrollTo(0,0)};
 }
